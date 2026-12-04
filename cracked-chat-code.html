@@ -3863,7 +3863,7 @@ ICH.FX={effects:Object.keys(E),scan,kick,count:()=>live.size};
 (function(){
 'use strict';
 const ICH=window.ICH,{$,esc}=ICH,S=()=>ICH.Store,D=()=>ICH.IDB;
-const ITER=120000,MIN_AGE=13;
+const ITER=120000,MIN_AGE=0;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
 async function derive(pw,salt,iter){
@@ -3878,7 +3878,7 @@ const Auth=ICH.Auth={
   async setPassword(userId,pw,extra){const salt=rnd(),prev=D().get('credentials',userId)||{};await D().put('credentials',Object.assign({},prev,extra||{},{id:userId,salt,iter:ITER,hash:await derive(pw,salt,ITER),at:Date.now()}))},
   async verify(userId,pw){const c=D().get('credentials',userId);if(!c)return false;return (await derive(pw,c.salt,c.iter))===c.hash},
   validateUsername(u){u=String(u||'').trim();if(!u)return 'This field is required';if(u.length<2||u.length>32)return 'Must be between 2 and 32 in length';if(!/^[a-z0-9_.]+$/.test(u))return 'Only lowercase letters, numbers, underscores and periods';if(/\.\./.test(u))return 'Cannot have two periods in a row';return null},
-  validatePassword(p){if(!p)return 'This field is required';if(p.length<8)return 'Must be at least 8 characters';if(p.length>128)return 'Must be 128 or fewer in length';return null},
+  validatePassword(p){if(!p)return 'This field is required';if(p.length<1)return 'Must be at least 1 characters';if(p.length>999999999)return 'how did you even get a password this long bro';return null},
   /* dob = {y,m,d} numbers. Returns an error string or null. */
   validateDob(dob){if(!dob||!dob.y||!dob.m||!dob.d)return 'This field is required';
     const dt=new Date(dob.y,dob.m-1,dob.d);if(dt.getMonth()!==dob.m-1||dt.getDate()!==dob.d)return 'Please enter a valid date of birth';
@@ -3886,7 +3886,7 @@ const Auth=ICH.Auth={
     if(ageOn(dob.y,dob.m,dob.d)<MIN_AGE)return 'You need to be '+MIN_AGE+' or older to use Itsuki’s Chat Hub';return null},
   async register({username,display,password,dob}){
     username=String(username||'').trim().toLowerCase();const e={};
-    if(display&&display.length>32)e.display='Must be 32 or fewer in length';
+    if(display&&display.length>999999)e.display='is bro tryna crash the server';
     const eu=Auth.validateUsername(username);if(eu)e.username=eu;else if(S().userByName(username))e.username='Username is unavailable. Try adding numbers, letters, underscores _, or periods.';
     const ep=Auth.validatePassword(password);if(ep)e.password=ep;
     const ed=Auth.validateDob(dob);if(ed)e.dob=ed;
