@@ -4252,7 +4252,7 @@ function topBar(tab){
   return '<div class="tb-left">'+icon('friends',22)+'<h1>Friends</h1><span class="dotsep"></span><nav class="tabs">'+TABS.map(([k,l])=>'<button class="tab'+(tab===k?' active':'')+'" data-act="friendTab" data-id="'+k+'">'+l+(k==='pending'&&S().incoming().length?'<span class="nbadge inline">'+S().incoming().length+'</span>':'')+'</button>').join('')+'<button class="tab addf'+(tab==='add'?' active':'')+'" data-act="friendTab" data-id="add">Add Friend</button></nav></div><div class="tb-right">'+ICH.ui.iconBtn('chat','newGroup','','New Group DM')+'</div>';
 }
 ICH.pages.friends={
-  watch:['friends','friendRequests','users','dms','blocks'],
+  watch:['friends','friendRequests','users','dms'],
   title:R=>R.page==='friends'?icon('friends',16)+' Friends':ICH.APP_ICON+' Direct Messages',docTitle:()=>'Friends',
   top:R=>topBar(R.a||'online'),
   main(R){
@@ -4587,6 +4587,8 @@ const REPLIES={u_dexter:['lol','fair enough','brb clipping something','ok that\u
 const isDM=()=>ICH.route.page==='dm';
 function ctxInfo(R){const id=(R.page==='dm'||R.page==='favorites')?R.a:R.b;return {id,dm:ICH.IDB.get('dms',id),ch:S().channel(id)}}
 /* ---------- message rendering ---------- */
+   //im going to add a function to change the html a user would download is diffret then the one the user would post//
+   //add iframe embed here//
 function attachHtml(a){
   if(a.type==='image'){const src=a.src||ICH.Art.promo({a:'hsl('+(a.hue||200)+',45%,25%)',b:'hsl('+((a.hue||200)+40)+',50%,40%)',seed:a.name||'i',w:a.w||520,h:a.h||300,n:9,glyph:'moon'});
     return '<div class="att img" data-act="lightbox" data-src="'+esc(src)+'"><img src="'+esc(src)+'" alt="'+esc(a.name||'image')+'" loading="lazy" style="max-width:min(100%,'+Math.min(a.w||400,420)+'px)"></div>'}
